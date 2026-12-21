@@ -1,0 +1,20 @@
+# dependencies
+node_modules/
+
+# build output (anchored to each app folder, so source folders named build/, out/... are kept)
+.next/
+/*/dist/
+/*/out/
+/*/build/
+*.tsbuildinfo
+next-env.d.ts
+
+# env files: only the example is committed
+.env*
+!.env.example
+
+# misc
+.DS_Store
+*.pem
+.vercel
+npm-debug.log*

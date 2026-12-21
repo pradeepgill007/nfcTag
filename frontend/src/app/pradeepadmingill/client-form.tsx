@@ -1,0 +1,216 @@
+'use client';
+
+import { startTransition, useActionState, useState } from 'react';
+import type { Client } from '@/lib/clients';
+import type { FormState } from './actions';
+
+const MAX_LOGO = 614400;
+const input = 'w-full rounded border p-2';
+
+export function ClientForm({
+  action,
+  initial,
+}: {
+  action: (prev: FormState, formData: FormData) => Promise<FormState>;
+  initial: Client | null;
+}) {
+  const [state, formAction, pending] = useActionState(action, { errors: [] });
+  // Controlled: React 19 resets uncontrolled fields after each action,
+  // which would wipe typed text when a save returns errors.
+  const [v, setV] = useState(() => ({
+    name: initial?.name ?? '',
+    reviews: [0, 1, 2].map((i) => initial?.reviews[i] ?? ''),
+    buttons: initial?.buttons ?? [],
+    active: initial?.active ?? true,
+  }));
+  const [logoError, setLogoError] = useState('');
+
+  const setButton = (
+    i: number,
+    patch: Partial<{ label: string; url: string }>,
+  ) =>
+    setV((s) => ({
+      ...s,
+      buttons: s.buttons.map((b, j) => (j === i ? { ...b, ...patch } : b)),
+    }));
+  const move = (i: number, d: number) =>
+    setV((s) => {
+      const buttons = [...s.buttons];
+      [buttons[i], buttons[i + d]] = [buttons[i + d], buttons[i]];
+      return { ...s, buttons };
+    });
+
+  return (
+    <form
+      onSubmit={(e) => {
+        // Not action={...}: React would form.reset() after a rejected save,
+        // reverting the uncontrolled checkboxes and the logo file.
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => formAction(fd));
+      }}
+      className="mx-auto flex w-full max-w-xl flex-col gap-4 p-4"
+    >
+      {(state.errors.length > 0 || logoError) && (
+        <ul
+          role="alert"
+          className="list-disc rounded border border-red-500 p-3 pl-6 text-red-700"
+        >
+          {[...state.errors, ...(logoError ? [logoError] : [])].map((e, i) => (
+            <li key={i}>{e}</li>
+          ))}
+        </ul>
+      )}
+
+      <label className="flex flex-col gap-1">
+        Name
+        <input
+          name="name"
+          required
+          maxLength={100}
+          value={v.name}
+          onChange={(e) => setV({ ...v, name: e.target.value })}
+          className={input}
+        />
+      </label>
+
+      {v.reviews.map((r, i) => (
+        <label key={i} className="flex flex-col gap-1">
+          Review {i + 1}
+          <textarea
+            name="review"
+            maxLength={1000}
+            value={r}
+            onChange={(e) =>
+              setV({
+                ...v,
+                reviews: v.reviews.map((x, j) =>
+                  j === i ? e.target.value : x,
+                ),
+              })
+            }
+            className={input}
+          />
+        </label>
+      ))}
+
+      <fieldset className="flex flex-col gap-2">
+        <legend>Buttons</legend>
+        {v.buttons.map((b, i) => (
+          <div key={i} className="flex flex-col gap-1 rounded border p-2">
+            <input
+              name="buttonLabel"
+              aria-label="Button label"
+              placeholder="Label"
+              maxLength={40}
+              value={b.label}
+              onChange={(e) => setButton(i, { label: e.target.value })}
+              className={input}
+            />
+            <input
+              name="buttonUrl"
+              type="url"
+              pattern="https://.*"
+              title="Button links must start with https://"
+              aria-label="Button link"
+              placeholder="https://…"
+              value={b.url}
+              onChange={(e) => setButton(i, { url: e.target.value })}
+              className={input}
+            />
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={i === 0}
+                onClick={() => move(i, -1)}
+              >
+                Up
+              </button>
+              <button
+                type="button"
+                disabled={i === v.buttons.length - 1}
+                onClick={() => move(i, 1)}
+              >
+                Down
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setV((s) => ({
+                    ...s,
+                    buttons: s.buttons.filter((_, j) => j !== i),
+                  }))
+                }
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="self-start underline"
+          onClick={() =>
+            setV((s) => ({
+              ...s,
+              buttons: [...s.buttons, { label: '', url: '' }],
+            }))
+          }
+        >
+          Add button
+        </button>
+      </fieldset>
+
+      <div className="flex flex-col gap-2">
+        {initial?.logo && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`data:${initial.logo.contentType};base64,${initial.logo.base64}`}
+              alt="Current logo"
+              className="max-h-24 w-auto self-start"
+            />
+            <label className="flex items-center gap-2">
+              <input type="checkbox" name="removeLogo" /> Remove logo
+            </label>
+          </>
+        )}
+        <label className="flex flex-col gap-1">
+          Logo (PNG, JPEG or WebP, up to 600 KB)
+          <input
+            type="file"
+            name="logo"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f && f.size > MAX_LOGO) {
+                setLogoError('Logo must be 600 KB or smaller');
+                e.target.value = '';
+              } else {
+                setLogoError('');
+              }
+            }}
+          />
+        </label>
+      </div>
+
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          name="active"
+          checked={v.active}
+          onChange={(e) => setV({ ...v, active: e.target.checked })}
+        />
+        Active
+      </label>
+
+      <button
+        type="submit"
+        disabled={pending}
+        className="rounded bg-primary p-2 text-white disabled:opacity-50"
+      >
+        {pending ? 'Saving…' : 'Save'}
+      </button>
+    </form>
+  );
+}

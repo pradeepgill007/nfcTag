@@ -1,0 +1,62 @@
+'use server';
+
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { updateTag } from 'next/cache';
+import { isAdminRequest } from '@/lib/admin-auth';
+import { createClient, updateClient, type ClientInput } from '@/lib/clients';
+
+export type FormState = { errors: string[] };
+
+const text = (v: FormDataEntryValue | null) =>
+  typeof v === 'string' ? v.trim() : '';
+
+export async function saveClient(
+  code: string | null,
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  // Server Actions can be POSTed directly, so re-check auth here.
+  if (!isAdminRequest((await headers()).get('authorization'))) {
+    throw new Error('Unauthorized');
+  }
+
+  const labels = formData.getAll('buttonLabel');
+  const urls = formData.getAll('buttonUrl');
+  const buttons = labels
+    .map((l, i) => ({ label: text(l), url: text(urls[i] ?? null) }))
+    .filter((b) => b.label || b.url);
+
+  const input: ClientInput = {
+    name: text(formData.get('name')),
+    reviews: formData.getAll('review').map(text).filter(Boolean),
+    buttons,
+    active: formData.get('active') === 'on',
+  };
+
+  const file = formData.get('logo');
+  if (file instanceof File && file.size > 0) {
+    input.logo = {
+      contentType: file.type,
+      base64: Buffer.from(await file.arrayBuffer()).toString('base64'),
+    };
+  } else if (formData.get('removeLogo') === 'on') {
+    input.logo = null;
+  }
+
+  let result;
+  try {
+    result = code ? await updateClient(code, input) : await createClient(input);
+  } catch (e) {
+    const why = e instanceof Error ? e.message : String(e);
+    return {
+      errors: [
+        `Save didn't go through (${why}). The backend may be waking up: wait a minute, then press Save again.`,
+      ],
+    };
+  }
+  if (!result.ok) return { errors: result.errors };
+
+  updateTag(`client-${result.client.code}`);
+  redirect(`/t/${result.client.code}`);
+}
