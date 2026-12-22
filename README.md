@@ -12,11 +12,11 @@ A monorepo with a Next.js frontend (`frontend/`) and a NestJS API (`backend/`), 
 ```bash
 npm install
 cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env.local
+cp frontend/.env.example frontend/.env
 npm run dev
 ```
 
-Fill in `frontend/.env.local`. `npm run dev` starts MongoDB in Docker, then runs the API and the web app side by side. Press Ctrl+C to stop both apps. MongoDB keeps running; stop it with `docker compose stop`.
+Fill in `frontend/.env`, and `OPENAI_API_KEY` in `backend/.env` (the API won't start without it). `npm run dev` starts MongoDB in Docker, then runs the API and the web app side by side. Press Ctrl+C to stop both apps. MongoDB keeps running; stop it with `docker compose stop`.
 
 | What     | Where                                                          |
 | -------- | -------------------------------------------------------------- |

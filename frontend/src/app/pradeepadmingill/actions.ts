@@ -29,7 +29,10 @@ export async function saveClient(
 
   const input: ClientInput = {
     name: text(formData.get('name')),
-    reviews: formData.getAll('review').map(text).filter(Boolean),
+    category: text(formData.get('category')),
+    subCategory: text(formData.get('subCategory')),
+    location: text(formData.get('location')),
+    aiNotes: text(formData.get('aiNotes')),
     buttons,
     active: formData.get('active') === 'on',
   };

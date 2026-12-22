@@ -13,6 +13,9 @@ if (!mongodbUri) {
     'MONGODB_URI is not set: copy backend/.env.example to backend/.env',
   );
 }
+if (!process.env.OPENAI_API_KEY) {
+  throw new Error('OPENAI_API_KEY is not set: add it to backend/.env');
+}
 
 @Module({
   imports: [

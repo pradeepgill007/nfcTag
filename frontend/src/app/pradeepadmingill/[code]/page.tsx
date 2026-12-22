@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { CODE, getClientForAdmin, tagUrl } from '@/lib/clients';
 import { ClientForm } from '../client-form';
+import { ReviewsPanel } from '../reviews-panel';
 import { TagLink } from '../tag-link';
 import { saveClient } from '../actions';
 
@@ -17,6 +18,7 @@ export default async function EditClientPage({
         <TagLink url={tagUrl(client.code)} />
       </div>
       <ClientForm action={saveClient.bind(null, code)} initial={client} />
+      <ReviewsPanel code={code} reviews={client.reviews} />
     </>
   );
 }

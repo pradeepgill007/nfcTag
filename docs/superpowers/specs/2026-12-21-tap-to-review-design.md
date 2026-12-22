@@ -149,7 +149,7 @@ The user manages every client alone, from one admin panel. Shop owners don't log
 - **Server-only secrets:** `ADMIN_API_KEY` and `BACKEND_URL` are server-only. The module that calls the backend imports `server-only`, so neither value can reach a client bundle.
 - **Environment variables:**
   - `backend/.env`: `MONGODB_URI`, `ADMIN_API_KEY` and `PORT` (optional).
-  - `frontend/.env.local`: `BACKEND_URL=http://localhost:3001`, `ADMIN_API_KEY`, `ADMIN_USER` and `ADMIN_PASSWORD`.
+  - `frontend/.env`: `BACKEND_URL=http://localhost:3001`, `ADMIN_API_KEY`, `ADMIN_USER` and `ADMIN_PASSWORD`.
   - Each app has a committed `.env.example`.
 
 ## Verification (no test suite)

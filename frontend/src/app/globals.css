@@ -16,6 +16,14 @@
   --color-primary-light: #42a5f5;
   --color-primary: #1976d2;
   --color-primary-dark: #1565c0;
+
+  /* "Kopieren" button turning into "Kopiert" */
+  --animate-pop: pop 0.3s ease-out;
+  @keyframes pop {
+    50% {
+      transform: scale(1.1);
+    }
+  }
 }
 
 @media (prefers-color-scheme: dark) {

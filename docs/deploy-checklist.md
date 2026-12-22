@@ -9,7 +9,7 @@ There are no automated tests, so this walkthrough is the only check before going
 ### Admin and tap page (`npm run dev`)
 
 1. Run `npm run dev`.
-2. Open `http://localhost:3000/pradeepadmingill`. It asks for the user and password from `frontend/.env.local`.
+2. Open `http://localhost:3000/pradeepadmingill`. It asks for the user and password from `frontend/.env`.
 3. Create a client with a logo and 3 buttons. Move one button, then open the client's page and check the order.
 4. Edit the client and check the page changes.
 5. Save with an `http://` link. The browser itself shows the message (the link field only accepts `https://`), and the typed text stays.
@@ -24,9 +24,9 @@ There are no automated tests, so this walkthrough is the only check before going
     1. `curl -s -o /dev/null -w '%{http_code}\n' localhost:3000/pradeepadmingill` prints `401`.
     2. `curl -s -o /dev/null -w '%{http_code}\n' localhost:3001/admin/clients` prints `401`.
     3. The same with `-H 'x-admin-key: wrong'` prints `401`.
-    4. This prints a 400 error containing `Button links must start with https://`. `dev-admin-key` is the backend's key from `backend/.env`; use yours if you changed it.
+    4. This prints a 400 error containing `Button links must start with http:// or https://`. `dev-admin-key` is the backend's key from `backend/.env`; use yours if you changed it.
 
-       `curl -s -H 'x-admin-key: dev-admin-key' -H 'content-type: application/json' -d '{"name":"x","reviews":[],"buttons":[{"label":"x","url":"javascript:alert(1)"}]}' localhost:3001/admin/clients`
+       `curl -s -H 'x-admin-key: dev-admin-key' -H 'content-type: application/json' -d '{"name":"x","category":"Other","buttons":[{"label":"x","url":"javascript:alert(1)"}]}' localhost:3001/admin/clients`
 
 ### Production server (stored page and phones)
 
@@ -36,7 +36,7 @@ The phone check must use the production server. `npm run dev` blocks its assets 
 2. In one terminal, start the API alone: `npm run start:dev -w backend`
 3. In another terminal, run: `npm run build -w frontend && npm run start -w frontend`
 4. Open `/t/<code>`.
-5. In the admin, set Review 1 to one unbroken 300-character word and save. The page shows it wrapped, with no sideways scrolling.
+5. In the admin, create a client and add one review: a single unbroken 300-character word. Its page shows it wrapped, with no sideways scrolling.
 6. Switch the client off and save. The page says "This page doesn't exist."
 7. Switch it back on and save. The page is back.
 8. Stored page: stop the API terminal and reload. It must still load at once.
@@ -58,8 +58,14 @@ A web service from the repo root.
 
 - Build command: `npm ci --include=dev && npm run build -w backend`
 - Start command: `npm run start:prod -w backend`
-- Environment: `MONGODB_URI`, and `ADMIN_API_KEY` from `openssl rand -hex 32`
+- Environment: `MONGODB_URI`, `ADMIN_API_KEY` from `openssl rand -hex 32`, and `OPENAI_API_KEY` (below).
 - Node comes from `.nvmrc`.
+
+### The OpenAI key
+
+- In the OpenAI dashboard, create it as **Restricted**, with only **Responses** (`/v1/responses`) set to **Write**. Everything else stays off.
+- The account needs paid credit, because `gpt-6-luna` isn't on the free tier. Set a monthly budget on the project.
+- It goes only on Render (and in `backend/.env` locally), never on Vercel.
 
 ## 5. Set up Vercel
 
@@ -74,6 +80,11 @@ A web service from the repo root.
 
 - Open the Render URL and wait for any answer. The build reads the client list from the backend, and it fails if Render is still waking up.
 - A failed build leaves the last good deployment live, so just redeploy.
+- When a release changes what the backend sends, as the AI reviews release does, Render must go live first:
+  1. Vercel starts building the moment you push, against the old backend. Cancel that build in Vercel's Deployments tab.
+  2. Wait until Render shows the new deploy as live.
+  3. Redeploy on Vercel.
+  4. Don't save any client until the redeploy is done. A save in between re-renders the page with the old frontend against the new backend, and breaks it.
 
 ## 7. Do the live check before writing any tag
 

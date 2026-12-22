@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto';
-import { Schema } from 'mongoose';
+import { Schema, type Types } from 'mongoose';
 
 export const CLIENT_MODEL = 'Client';
 
@@ -8,10 +8,51 @@ const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
 export const newCode = (): string =>
   Array.from({ length: 6 }, () => alphabet[randomInt(36)]).join('');
 
+// Same names, same order as frontend/src/lib/categories.ts.
+export const CATEGORIES = [
+  'Restaurant',
+  'Döner & Imbiss',
+  'Pizzeria',
+  'Café',
+  'Bakery',
+  'Ice cream parlour',
+  'Bar & pub',
+  'Flower shop',
+  'Späti & kiosk',
+  'Grocery & supermarket',
+  'Butcher',
+  'Clothing store',
+  'Phone shop & repair',
+  'Optician',
+  'Hairdresser',
+  'Barber',
+  'Beauty salon',
+  'Nail salon',
+  'Massage & wellness',
+  'Tattoo studio',
+  'Gym',
+  'Car repair',
+  'Tailor & dry cleaning',
+  'Driving school',
+  'Hotel & guesthouse',
+  'Other',
+] as const;
+
+export interface Review {
+  _id: Types.ObjectId;
+  text: string;
+  used: boolean;
+}
+
 export interface Client {
   code: string;
   name: string;
-  reviews: string[];
+  // Optional: documents saved before these fields existed lack them.
+  category?: string;
+  subCategory?: string;
+  location?: string;
+  aiNotes?: string;
+  reviews: Review[];
   buttons: { label: string; url: string }[];
   logo?: { data: Buffer; contentType: string } | null;
   active: boolean;
@@ -19,9 +60,10 @@ export interface Client {
   updatedAt: Date;
 }
 
-const isHttps = (v: string) => {
+// http(s) only: blocks javascript: and other schemes in the tap page links
+const isWebUrl = (v: string) => {
   try {
-    return new URL(v).protocol === 'https:';
+    return ['http:', 'https:'].includes(new URL(v).protocol);
   } catch {
     return false;
   }
@@ -35,13 +77,24 @@ const ButtonSchema = new Schema(
       trim: true,
       required: true,
       validate: {
-        validator: isHttps,
-        message: 'Button links must start with https://',
+        validator: isWebUrl,
+        message: 'Button links must start with http:// or https://',
       },
     },
   },
   { _id: false },
 );
+
+// used: a customer copied it, so the tap page stops offering it.
+const ReviewSchema = new Schema({
+  text: {
+    type: String,
+    trim: true,
+    required: [true, 'Write the review text first'],
+    maxlength: 1000,
+  },
+  used: { type: Boolean, default: false },
+});
 
 const LogoSchema = new Schema(
   {
@@ -72,13 +125,19 @@ export const ClientSchema = new Schema<Client>(
       trim: true,
     },
     name: { type: String, trim: true, required: true, maxlength: 100 },
-    reviews: {
-      type: [{ type: String, trim: true, required: true, maxlength: 1000 }],
-      validate: {
-        validator: (v: string[]) => v.length <= 3,
-        message: 'At most 3 reviews',
+    category: {
+      type: String,
+      trim: true,
+      required: [true, 'Pick a category'],
+      enum: {
+        values: [...CATEGORIES],
+        message: 'Pick a category from the list',
       },
     },
+    subCategory: { type: String, trim: true, maxlength: 60 },
+    location: { type: String, trim: true, maxlength: 100 },
+    aiNotes: { type: String, trim: true, maxlength: 1000 },
+    reviews: { type: [ReviewSchema] },
     buttons: { type: [ButtonSchema] },
     logo: { type: LogoSchema },
     active: { type: Boolean, default: true },

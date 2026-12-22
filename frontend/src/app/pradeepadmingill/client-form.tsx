@@ -1,6 +1,7 @@
 'use client';
 
 import { startTransition, useActionState, useState } from 'react';
+import { CATEGORY_GROUPS } from '@/lib/categories';
 import type { Client } from '@/lib/clients';
 import type { FormState } from './actions';
 
@@ -19,7 +20,10 @@ export function ClientForm({
   // which would wipe typed text when a save returns errors.
   const [v, setV] = useState(() => ({
     name: initial?.name ?? '',
-    reviews: [0, 1, 2].map((i) => initial?.reviews[i] ?? ''),
+    category: initial?.category ?? '',
+    subCategory: initial?.subCategory ?? '',
+    location: initial?.location ?? '',
+    aiNotes: initial?.aiNotes ?? '',
     buttons: initial?.buttons ?? [],
     active: initial?.active ?? true,
   }));
@@ -74,25 +78,62 @@ export function ClientForm({
         />
       </label>
 
-      {v.reviews.map((r, i) => (
-        <label key={i} className="flex flex-col gap-1">
-          Review {i + 1}
-          <textarea
-            name="review"
-            maxLength={1000}
-            value={r}
-            onChange={(e) =>
-              setV({
-                ...v,
-                reviews: v.reviews.map((x, j) =>
-                  j === i ? e.target.value : x,
-                ),
-              })
-            }
-            className={input}
-          />
-        </label>
-      ))}
+      <label className="flex flex-col gap-1">
+        Category
+        <select
+          name="category"
+          required
+          value={v.category}
+          onChange={(e) => setV({ ...v, category: e.target.value })}
+          className={input}
+        >
+          <option value="">Pick a category</option>
+          {CATEGORY_GROUPS.map((g) => (
+            <optgroup key={g.label} label={g.label}>
+              {g.options.map((o) => (
+                <option key={o}>{o}</option>
+              ))}
+            </optgroup>
+          ))}
+          <option>Other</option>
+        </select>
+      </label>
+
+      <label className="flex flex-col gap-1">
+        Sub category
+        <input
+          name="subCategory"
+          maxLength={60}
+          placeholder="e.g. Turkish supermarket"
+          value={v.subCategory}
+          onChange={(e) => setV({ ...v, subCategory: e.target.value })}
+          className={input}
+        />
+      </label>
+
+      <label className="flex flex-col gap-1">
+        Location
+        <input
+          name="location"
+          maxLength={100}
+          placeholder="e.g. Berlin-Kreuzberg"
+          value={v.location}
+          onChange={(e) => setV({ ...v, location: e.target.value })}
+          className={input}
+        />
+      </label>
+
+      <label className="flex flex-col gap-1">
+        Notes for AI
+        <textarea
+          name="aiNotes"
+          maxLength={1000}
+          placeholder="Specialties, what customers like, anything the AI should know"
+          value={v.aiNotes}
+          onChange={(e) => setV({ ...v, aiNotes: e.target.value })}
+          className={input}
+        />
+      </label>
 
       <fieldset className="flex flex-col gap-2">
         <legend>Buttons</legend>
@@ -110,8 +151,8 @@ export function ClientForm({
             <input
               name="buttonUrl"
               type="url"
-              pattern="https://.*"
-              title="Button links must start with https://"
+              pattern="https?://.*"
+              title="Button links must start with http:// or https://"
               aria-label="Button link"
               placeholder="https://…"
               value={b.url}
