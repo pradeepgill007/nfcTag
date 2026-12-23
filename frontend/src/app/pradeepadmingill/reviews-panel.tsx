@@ -77,7 +77,7 @@ export function ReviewsPanel({
         <button
           type="submit"
           disabled={adding}
-          className="self-start rounded border px-4 py-2 disabled:opacity-50"
+          className="w-full rounded border px-4 py-2 disabled:opacity-50"
         >
           {adding ? 'Adding…' : 'Add'}
         </button>
