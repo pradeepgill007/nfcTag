@@ -38,6 +38,28 @@ export const CATEGORIES = [
   'Other',
 ] as const;
 
+// Same names as THEMES in frontend/src/lib/themes.ts; colours in globals.css.
+export const THEMES = [
+  'pure-white',
+  'soft-grey',
+  'cool-slate',
+  'warm-stone',
+  'ivory',
+  'cream',
+  'sand',
+  'butter',
+  'peach',
+  'coral',
+  'rose',
+  'blush-mauve',
+  'lavender',
+  'periwinkle',
+  'sky',
+  'aqua',
+  'mint',
+  'sage',
+] as const;
+
 export interface Review {
   _id: Types.ObjectId;
   text: string;
@@ -55,6 +77,7 @@ export interface Client {
   reviews: Review[];
   buttons: { label: string; url: string }[];
   logo?: { data: Buffer; contentType: string } | null;
+  theme: (typeof THEMES)[number];
   active: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -140,6 +163,11 @@ export const ClientSchema = new Schema<Client>(
     reviews: { type: [ReviewSchema] },
     buttons: { type: [ButtonSchema] },
     logo: { type: LogoSchema },
+    theme: {
+      type: String,
+      enum: { values: [...THEMES], message: 'Pick a theme from the list' },
+      default: 'mint',
+    },
     active: { type: Boolean, default: true },
   },
   { timestamps: true },

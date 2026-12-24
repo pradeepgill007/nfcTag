@@ -23,6 +23,7 @@ export interface ClientBase {
   code: string;
   name: string;
   buttons: Button[];
+  theme: string;
   active: boolean;
   logo?: Logo;
 }
@@ -93,6 +94,7 @@ export type ClientInput = {
   location: string;
   aiNotes: string;
   buttons: Button[];
+  theme: string;
   active: boolean;
   logo?: Logo | null;
 };

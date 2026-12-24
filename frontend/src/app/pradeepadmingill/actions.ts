@@ -34,6 +34,7 @@ export async function saveClient(
     location: text(formData.get('location')),
     aiNotes: text(formData.get('aiNotes')),
     buttons,
+    theme: text(formData.get('theme')),
     active: formData.get('active') === 'on',
   };
 

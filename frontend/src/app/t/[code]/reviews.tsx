@@ -66,7 +66,7 @@ export function Reviews({
           <li key={review.id}>
             <div
               onClick={() => copy(review)}
-              className="flex cursor-pointer flex-col gap-2 rounded-lg border border-zinc-300 p-4 text-left"
+              className="flex cursor-pointer flex-col gap-2 rounded-lg border border-(--line) bg-white p-4 text-left"
             >
               <p className="whitespace-pre-line break-words select-text">
                 {review.text}

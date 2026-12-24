@@ -29,6 +29,7 @@ export interface ClientBaseApi {
   code: string;
   name: string;
   buttons: { label: string; url: string }[];
+  theme: string;
   active: boolean;
   logo?: Logo;
 }
@@ -63,6 +64,7 @@ export interface ClientInput {
   location: string;
   aiNotes: string;
   buttons: { label: string; url: string }[];
+  theme?: string;
   active?: boolean;
   logo?: Logo | null;
 }
@@ -75,6 +77,7 @@ const FIELDS = [
   'location',
   'aiNotes',
   'buttons',
+  'theme',
   'active',
   'logo',
 ] as const;
@@ -103,6 +106,7 @@ function toBase(doc: Client): ClientBaseApi {
     code: doc.code,
     name: doc.name,
     buttons: doc.buttons.map(({ label, url }) => ({ label, url })),
+    theme: doc.theme,
     active: doc.active,
     ...(doc.logo && {
       logo: {

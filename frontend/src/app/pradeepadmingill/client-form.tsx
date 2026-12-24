@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useState } from 'react';
 import { CATEGORY_GROUPS } from '@/lib/categories';
 import type { Client } from '@/lib/clients';
+import { DEFAULT_THEME, THEMES } from '@/lib/themes';
 import type { FormState } from './actions';
 
 const MAX_LOGO = 614400;
@@ -25,6 +26,7 @@ export function ClientForm({
     location: initial?.location ?? '',
     aiNotes: initial?.aiNotes ?? '',
     buttons: initial?.buttons ?? [],
+    theme: initial?.theme ?? DEFAULT_THEME,
     active: initial?.active ?? true,
   }));
   const [logoError, setLogoError] = useState('');
@@ -234,6 +236,22 @@ export function ClientForm({
           />
         </label>
       </div>
+
+      <label className="flex flex-col gap-1">
+        Theme
+        <select
+          name="theme"
+          value={v.theme}
+          onChange={(e) => setV({ ...v, theme: e.target.value })}
+          className={input}
+        >
+          {THEMES.map((t) => (
+            <option key={t.value} value={t.value}>
+              {t.label}
+            </option>
+          ))}
+        </select>
+      </label>
 
       <label className="flex items-center gap-2">
         <input

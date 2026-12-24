@@ -33,6 +33,120 @@
   }
 }
 
+/* Tap page themes. Set on body so the whole screen is coloured, and light even
+   when the phone is in dark mode. Mint is the default, so it must come first. */
+body:has([data-theme]) {
+  color-scheme: light;
+}
+body:has([data-theme='mint']) {
+  --background: #edfaf4;
+  --foreground: #0c2b1f;
+  --line: #c2e5d5;
+  --color-primary: #0b7350;
+}
+body:has([data-theme='pure-white']) {
+  --background: #ffffff;
+  --foreground: #18181b;
+  --line: #e4e4e7;
+  --color-primary: #27272a;
+}
+body:has([data-theme='soft-grey']) {
+  --background: #f4f4f5;
+  --foreground: #18181b;
+  --line: #dedee2;
+  --color-primary: #3f3f46;
+}
+body:has([data-theme='cool-slate']) {
+  --background: #f1f5f9;
+  --foreground: #0f172a;
+  --line: #d5dee8;
+  --color-primary: #334155;
+}
+body:has([data-theme='warm-stone']) {
+  --background: #f5f5f4;
+  --foreground: #1c1917;
+  --line: #dedbd8;
+  --color-primary: #57534e;
+}
+body:has([data-theme='ivory']) {
+  --background: #fffdf5;
+  --foreground: #292418;
+  --line: #ebe5d0;
+  --color-primary: #6b5b2e;
+}
+body:has([data-theme='cream']) {
+  --background: #fff6e5;
+  --foreground: #33240f;
+  --line: #efdfc0;
+  --color-primary: #8a5a12;
+}
+body:has([data-theme='sand']) {
+  --background: #f7f0e6;
+  --foreground: #2f2419;
+  --line: #e3d5c1;
+  --color-primary: #7a5230;
+}
+body:has([data-theme='butter']) {
+  --background: #fffbe0;
+  --foreground: #2e2806;
+  --line: #ede3a6;
+  --color-primary: #7a6200;
+}
+body:has([data-theme='peach']) {
+  --background: #fff1e8;
+  --foreground: #3a1d0e;
+  --line: #f3d6c3;
+  --color-primary: #b0440f;
+}
+body:has([data-theme='coral']) {
+  --background: #fff0ee;
+  --foreground: #3b1512;
+  --line: #f5d0cb;
+  --color-primary: #b93429;
+}
+body:has([data-theme='rose']) {
+  --background: #fff1f4;
+  --foreground: #3d101e;
+  --line: #f5d0da;
+  --color-primary: #be1f4b;
+}
+body:has([data-theme='blush-mauve']) {
+  --background: #faf0f5;
+  --foreground: #35152a;
+  --line: #e8d0dd;
+  --color-primary: #96386f;
+}
+body:has([data-theme='lavender']) {
+  --background: #f6f2ff;
+  --foreground: #24153f;
+  --line: #ddd2f5;
+  --color-primary: #6b3fc4;
+}
+body:has([data-theme='periwinkle']) {
+  --background: #f0f2ff;
+  --foreground: #171c40;
+  --line: #cfd5f5;
+  --color-primary: #4450c0;
+}
+body:has([data-theme='sky']) {
+  --background: #eef7ff;
+  --foreground: #0c2438;
+  --line: #c6dff3;
+  --color-primary: #1565c0;
+}
+body:has([data-theme='aqua']) {
+  --background: #ecfafb;
+  --foreground: #0b2b2f;
+  --line: #bfe3e6;
+  --color-primary: #0b6e78;
+}
+body:has([data-theme='sage']) {
+  --background: #f2f6ef;
+  --foreground: #1d2a18;
+  --line: #d3dfcb;
+  --color-primary: #4a6b3a;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { cacheLife, cacheTag } from 'next/cache';
 import { Suspense } from 'react';
 import { CODE, getPublicClient, listClients } from '@/lib/clients';
+import { DEFAULT_THEME } from '@/lib/themes';
 import { brandOf, LinkButton } from './link-button';
 import { Reviews } from './reviews';
 
@@ -38,6 +39,7 @@ export default function TapPage({ params }: PageProps<'/t/[code]'>) {
   return (
     <main
       lang="de"
+      data-theme={DEFAULT_THEME}
       className="flex w-full flex-col items-center gap-6 px-4 py-8 text-center"
     >
       <Suspense fallback={<TapSkeleton />}>
@@ -50,10 +52,10 @@ export default function TapPage({ params }: PageProps<'/t/[code]'>) {
 function TapSkeleton() {
   return (
     <div className="flex w-full animate-pulse flex-col items-center gap-6">
-      <div className="h-8 w-2/3 rounded bg-gray-200 dark:bg-gray-800" />
-      <div className="h-4 w-full rounded bg-gray-200 dark:bg-gray-800" />
-      <div className="h-24 w-full rounded-lg bg-gray-200 dark:bg-gray-800" />
-      <div className="h-14 w-full rounded-xl bg-gray-200 dark:bg-gray-800" />
+      <div className="h-8 w-2/3 rounded bg-(--line)" />
+      <div className="h-4 w-full rounded bg-(--line)" />
+      <div className="h-24 w-full rounded-lg bg-(--line)" />
+      <div className="h-14 w-full rounded-xl bg-(--line)" />
     </div>
   );
 }
@@ -65,13 +67,13 @@ async function TapContent({ params }: Pick<PageProps<'/t/[code]'>, 'params'>) {
   if (!client) notFound();
 
   return (
-    <>
+    <div data-theme={client.theme} className="contents">
       {client.logo && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={`data:${client.logo.contentType};base64,${client.logo.base64}`}
           alt={client.name}
-          className="max-h-32 w-auto"
+          className="max-h-40 w-auto rounded-2xl border border-(--line) bg-white p-3 shadow-sm"
         />
       )}
       <h1 className="w-full text-2xl font-bold whitespace-pre-line break-words">
@@ -96,6 +98,6 @@ async function TapContent({ params }: Pick<PageProps<'/t/[code]'>, 'params'>) {
           ))}
         </nav>
       )}
-    </>
+    </div>
   );
 }
