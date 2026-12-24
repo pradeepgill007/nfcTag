@@ -4,6 +4,8 @@ import { startTransition, useActionState, useState } from 'react';
 import { CATEGORY_GROUPS } from '@/lib/categories';
 import type { Client } from '@/lib/clients';
 import { DEFAULT_THEME, THEMES } from '@/lib/themes';
+import { LinkButton } from '../t/[code]/link-button';
+import { Reviews } from '../t/[code]/reviews';
 import type { FormState } from './actions';
 
 const MAX_LOGO = 614400;
@@ -30,6 +32,10 @@ export function ClientForm({
     active: initial?.active ?? true,
   }));
   const [logoError, setLogoError] = useState('');
+  const [logoSrc, setLogoSrc] = useState(
+    initial?.logo &&
+      `data:${initial.logo.contentType};base64,${initial.logo.base64}`,
+  );
 
   const setButton = (
     i: number,
@@ -231,6 +237,7 @@ export function ClientForm({
                 e.target.value = '';
               } else {
                 setLogoError('');
+                if (f) setLogoSrc(URL.createObjectURL(f));
               }
             }}
           />
@@ -252,6 +259,46 @@ export function ClientForm({
           ))}
         </select>
       </label>
+
+      {/* Same look as the tap page; inert so nothing in it can be clicked. */}
+      <div
+        inert
+        lang="de"
+        data-theme-preview={v.theme}
+        className="mx-auto flex w-full max-w-sm flex-col items-center gap-6 rounded-2xl border border-(--line) bg-background px-4 py-8 text-center text-foreground"
+      >
+        {logoSrc && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={logoSrc}
+            alt=""
+            className="max-h-40 w-auto rounded-2xl border border-(--line) bg-white p-3 shadow-sm"
+          />
+        )}
+        <p className="w-full text-2xl font-bold break-words">
+          {v.name || 'Name'}
+        </p>
+        <Reviews
+          code=""
+          reviews={[
+            {
+              id: 'preview',
+              text:
+                initial?.reviews[0]?.text ??
+                'Sehr freundlicher Service, wir kommen gerne wieder!',
+            },
+          ]}
+          backupReviews={[]}
+        />
+        <div className="flex w-full flex-col gap-3">
+          {/* Half-typed links would crash LinkButton. */}
+          {v.buttons
+            .filter((b) => b.label && URL.canParse(b.url))
+            .map((b, i) => (
+              <LinkButton key={i} {...b} />
+            ))}
+        </div>
+      </div>
 
       <label className="flex items-center gap-2">
         <input
