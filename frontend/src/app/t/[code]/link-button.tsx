@@ -34,7 +34,7 @@ export function LinkButton({ label, url }: Button) {
   );
 }
 
-function GoogleLogo() {
+export function GoogleLogo() {
   return (
     <svg viewBox="0 0 48 48" className="size-6 shrink-0" aria-hidden="true">
       <path
@@ -57,7 +57,7 @@ function GoogleLogo() {
   );
 }
 
-function InstagramLogo() {
+export function InstagramLogo() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -74,7 +74,7 @@ function InstagramLogo() {
   );
 }
 
-function WhatsAppLogo() {
+export function WhatsAppLogo() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -87,7 +87,7 @@ function WhatsAppLogo() {
   );
 }
 
-function GlobeIcon() {
+export function GlobeIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
