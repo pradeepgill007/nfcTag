@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'nfcTag',
+  title: 'Tapcheer',
   robots: { index: false, follow: false },
 };
 
