@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Tapcheer',
+  title: 'Tapcheers',
   robots: { index: false, follow: false },
 };
 

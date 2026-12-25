@@ -25,7 +25,7 @@ const dmMono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Tapcheer: Karten für Google-Bewertungen',
+  title: 'Tapcheers: Karten für Google-Bewertungen',
   description:
     'Ihre Kunden halten ihr Handy an die Karte auf Ihrer Theke und bewerten Sie bei Google. Ohne App.',
 };

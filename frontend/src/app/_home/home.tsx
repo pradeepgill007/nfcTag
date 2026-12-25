@@ -107,8 +107,8 @@ export function Home({ fonts }: { fonts: string }) {
             </p>
             <p className="note">
               {t(
-                'Google ist eine Marke von Google LLC. Tapcheer gehört nicht zu Google.',
-                'Google is a trademark of Google LLC. Tapcheer is not part of Google.',
+                'Google ist eine Marke von Google LLC. Tapcheers gehört nicht zu Google.',
+                'Google is a trademark of Google LLC. Tapcheers is not part of Google.',
               )}
             </p>
           </div>
@@ -117,8 +117,8 @@ export function Home({ fonts }: { fonts: string }) {
           className={`chat ${chatHidden ? 'away' : ''}`}
           href={whatsappUrl(
             t(
-              'Hallo Tapcheer, ich möchte die Karte für meinen Laden. Wie geht es weiter?',
-              'Hello Tapcheer, I’d like the card for my shop. What happens next?',
+              'Hallo Tapcheers, ich möchte die Karte für meinen Laden. Wie geht es weiter?',
+              'Hello Tapcheers, I’d like the card for my shop. What happens next?',
             ),
           )}
           target="_blank"

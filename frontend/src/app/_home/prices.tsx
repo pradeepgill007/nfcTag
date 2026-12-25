@@ -70,8 +70,8 @@ export function Prices({ design }: { design: Design }) {
     .join(', ');
 
   let order = t(
-    `Hallo Tapcheer, ich möchte bestellen: ${ownPage ? 'Eigene Seite mit Social Media' : 'Nur Google-Link'}, ${plan} € im Monat plus ${SETUP} € Einrichtung.`,
-    `Hello Tapcheer, I’d like to order: ${ownPage ? 'own page with social media' : 'Google link only'}, €${plan} a month plus €${SETUP} setup.`,
+    `Hallo Tapcheers, ich möchte bestellen: ${ownPage ? 'Eigene Seite mit Social Media' : 'Nur Google-Link'}, ${plan} € im Monat plus ${SETUP} € Einrichtung.`,
+    `Hello Tapcheers, I’d like to order: ${ownPage ? 'own page with social media' : 'Google link only'}, €${plan} a month plus €${SETUP} setup.`,
   );
   if (ownPage && design.own) {
     order += t(
@@ -150,7 +150,7 @@ export function Prices({ design }: { design: Design }) {
             {...dragHandlers}
           >
             <Face />
-            <h3>TAPCHEER</h3>
+            <h3>TAPCHEERS</h3>
             <p className="small">
               {design.own && name
                 ? `${t('für', 'for')} ${name}`
