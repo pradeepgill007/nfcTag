@@ -1,4 +1,5 @@
 import 'server-only';
+import type { Plan } from './plans';
 
 export interface Button {
   label: string;
@@ -24,6 +25,7 @@ export interface ClientBase {
   name: string;
   buttons: Button[];
   theme: string;
+  plan: Plan;
   active: boolean;
   logo?: Logo;
 }
@@ -48,6 +50,7 @@ export interface ClientSummary {
   name: string;
   category: string;
   subCategory: string;
+  plan: Plan;
   active: boolean;
   updatedAt: string;
   unusedCount: number;
@@ -75,7 +78,9 @@ async function api(path: string, init: RequestInit = {}): Promise<Response> {
 export async function getPublicClient(
   code: string,
 ): Promise<PublicClient | null> {
-  const res = await api(`/clients/${code}`);
+  // no-store: the tap page stores the answer itself. Otherwise a local build
+  // also keeps it on disk for 15 minutes, and a rebuild shows the old plan.
+  const res = await api(`/clients/${code}`, { cache: 'no-store' });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`GET /clients/${code} failed: ${res.status}`);
   return res.json();
@@ -95,6 +100,7 @@ export type ClientInput = {
   aiNotes: string;
   buttons: Button[];
   theme: string;
+  plan: Plan;
   active: boolean;
   logo?: Logo | null;
 };

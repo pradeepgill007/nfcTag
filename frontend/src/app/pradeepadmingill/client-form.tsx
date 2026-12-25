@@ -3,8 +3,9 @@
 import { startTransition, useActionState, useState } from 'react';
 import { CATEGORY_GROUPS } from '@/lib/categories';
 import type { Client } from '@/lib/clients';
+import { DEFAULT_PLAN, PLANS } from '@/lib/plans';
 import { DEFAULT_THEME, THEMES } from '@/lib/themes';
-import { LinkButton } from '../t/[code]/link-button';
+import { googleUrlOf, LinkButton } from '../t/[code]/link-button';
 import { Reviews } from '../t/[code]/reviews';
 import type { FormState } from './actions';
 
@@ -29,6 +30,7 @@ export function ClientForm({
     aiNotes: initial?.aiNotes ?? '',
     buttons: initial?.buttons ?? [],
     theme: initial?.theme ?? DEFAULT_THEME,
+    plan: initial?.plan ?? DEFAULT_PLAN,
     active: initial?.active ?? true,
   }));
   const [logoError, setLogoError] = useState('');
@@ -36,6 +38,8 @@ export function ClientForm({
     initial?.logo &&
       `data:${initial.logo.contentType};base64,${initial.logo.base64}`,
   );
+
+  const googleUrl = googleUrlOf(v.buttons);
 
   const setButton = (
     i: number,
@@ -244,6 +248,26 @@ export function ClientForm({
         </label>
       </div>
 
+      <fieldset className="flex flex-col gap-2">
+        <legend>Plan</legend>
+        {PLANS.map((p) => (
+          <label key={p.value} className="flex items-start gap-2">
+            <input
+              type="radio"
+              name="plan"
+              value={p.value}
+              checked={v.plan === p.value}
+              onChange={() => setV({ ...v, plan: p.value })}
+              className="mt-1.5"
+            />
+            <span>
+              {p.label}
+              <span className="block text-sm text-gray-500">{p.hint}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
       <label className="flex flex-col gap-1">
         Theme
         <select
@@ -260,9 +284,18 @@ export function ClientForm({
         </select>
       </label>
 
+      {v.plan === 'google' && (
+        <p className="rounded border p-3 break-words">
+          {googleUrl
+            ? `No page is shown. A tap opens ${googleUrl}`
+            : 'Add a button with the shop’s Google review link. A tap will open it.'}
+        </p>
+      )}
+
       {/* Same look as the tap page; inert so nothing in it can be clicked. */}
       <div
         inert
+        hidden={v.plan === 'google'}
         lang="de"
         data-theme-preview={v.theme}
         className="mx-auto flex w-full max-w-sm flex-col items-center gap-6 rounded-2xl border border-(--line) bg-background px-4 py-8 text-center text-foreground"
@@ -278,18 +311,20 @@ export function ClientForm({
         <p className="w-full text-2xl font-bold break-words">
           {v.name || 'Name'}
         </p>
-        <Reviews
-          code=""
-          reviews={[
-            {
-              id: 'preview',
-              text:
-                initial?.reviews[0]?.text ??
-                'Sehr freundlicher Service, wir kommen gerne wieder!',
-            },
-          ]}
-          backupReviews={[]}
-        />
+        {v.plan === 'reviews' && (
+          <Reviews
+            code=""
+            reviews={[
+              {
+                id: 'preview',
+                text:
+                  initial?.reviews[0]?.text ??
+                  'Sehr freundlicher Service, wir kommen gerne wieder!',
+              },
+            ]}
+            backupReviews={[]}
+          />
+        )}
         <div className="flex w-full flex-col gap-3">
           {/* Half-typed links would crash LinkButton. */}
           {v.buttons

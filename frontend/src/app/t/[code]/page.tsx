@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { cacheLife, cacheTag } from 'next/cache';
 import { Suspense } from 'react';
 import { CODE, getPublicClient, listClients } from '@/lib/clients';
 import { DEFAULT_THEME } from '@/lib/themes';
-import { brandOf, LinkButton } from './link-button';
+import { googleUrlOf, LinkButton } from './link-button';
 import { Reviews } from './reviews';
 
 // Build fails if this page reads per-request or uncached data; unbuilt codes
@@ -65,6 +65,10 @@ async function TapContent({ params }: Pick<PageProps<'/t/[code]'>, 'params'>) {
   if (!CODE.test(code)) notFound();
   const client = await getClient(code);
   if (!client) notFound();
+  const googleUrl = googleUrlOf(client.buttons);
+  // Stored like the page itself, so this tap doesn't wait for the backend
+  // either. Not permanentRedirect: phones remember those, and plans change.
+  if (client.plan === 'google' && googleUrl) redirect(googleUrl);
 
   return (
     <div data-theme={client.theme} className="contents">
@@ -85,9 +89,7 @@ async function TapContent({ params }: Pick<PageProps<'/t/[code]'>, 'params'>) {
             code={code}
             reviews={client.reviews}
             backupReviews={client.backupReviews}
-            googleUrl={
-              client.buttons.find((b) => brandOf(b.url) === 'google')?.url
-            }
+            googleUrl={googleUrl}
           />
         </section>
       )}

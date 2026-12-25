@@ -90,6 +90,10 @@ A web service from the repo root.
 
 - Create a client, wait more than 15 minutes, then open `/t/<code>` on a phone. It must load at once.
 - Edit the client and repeat, then switch it off and back on, checking the page each time.
+- Check the plans on that client, with one real tag that isn't locked yet:
+  1. Pick **Straight to Google** and save. You land on Google, because that's where a tap goes now. Tap the tag: Google's review page opens.
+  2. Pick **Page without reviews** and save. Tap again with the same phone: the page opens, with the buttons and no reviews.
+  3. Pick the plan the shop pays for and save.
 - Use the admin only on the production domain (`https://<project>.vercel.app/pradeepadmingill`), not a preview or deployment URL, so saves refresh the live pages.
 - `curl -s -o /dev/null -w '%{http_code}\n' https://<project>.vercel.app/%70radeepadmingill` prints `401` or `404`, never `200`.
 - With Render asleep, open the admin too. It shows `Loading… the backend can take up to a minute to wake up.`, and then the list.

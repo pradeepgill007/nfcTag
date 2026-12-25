@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { listClients, tagUrl } from '@/lib/clients';
+import { PLANS } from '@/lib/plans';
 import { TagLink } from './tag-link';
 
 export default async function AdminPage() {
@@ -21,11 +22,14 @@ export default async function AdminPage() {
               {c.category && c.subCategory && ` › ${c.subCategory}`} · {c.code}{' '}
               · {c.active ? 'Active' : 'Off'}
             </div>
-            <div className={c.unusedCount < 3 ? 'text-red-700' : undefined}>
-              {c.unusedCount < 3
-                ? `Only ${c.unusedCount} unused, write more`
-                : `${c.unusedCount} unused`}
-            </div>
+            <div>{PLANS.find((p) => p.value === c.plan)?.label}</div>
+            {c.plan === 'reviews' && (
+              <div className={c.unusedCount < 3 ? 'text-red-700' : undefined}>
+                {c.unusedCount < 3
+                  ? `Only ${c.unusedCount} unused, write more`
+                  : `${c.unusedCount} unused`}
+              </div>
+            )}
             <TagLink url={tagUrl(c.code)} />
             <div className="flex gap-4">
               <a href={`/t/${c.code}`} rel="noreferrer" className="underline">

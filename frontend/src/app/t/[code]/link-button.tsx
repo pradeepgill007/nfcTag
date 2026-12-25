@@ -10,6 +10,15 @@ export function brandOf(url: string): Brand | null {
   return null;
 }
 
+// The first button that goes to Google: where the Google plan sends every tap.
+// href has no letters like ü, which a redirect header can't carry.
+export function googleUrlOf(buttons: Button[]): string | undefined {
+  const google = buttons.find(
+    (b) => URL.canParse(b.url) && brandOf(b.url) === 'google',
+  );
+  return google && new URL(google.url).href;
+}
+
 const look: Record<Brand | 'other', string> = {
   google: 'border border-gray-300 bg-white text-gray-800',
   instagram:

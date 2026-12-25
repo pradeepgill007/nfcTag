@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 import { updateTag } from 'next/cache';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { createClient, updateClient, type ClientInput } from '@/lib/clients';
+import type { Plan } from '@/lib/plans';
+import { googleUrlOf } from '../t/[code]/link-button';
 
 export type FormState = { errors: string[] };
 
@@ -35,8 +37,17 @@ export async function saveClient(
     aiNotes: text(formData.get('aiNotes')),
     buttons,
     theme: text(formData.get('theme')),
+    plan: text(formData.get('plan')) as Plan, // the backend checks it
     active: formData.get('active') === 'on',
   };
+
+  if (input.plan === 'google' && !googleUrlOf(buttons)) {
+    return {
+      errors: [
+        'Straight to Google needs a button with the shop’s Google review link. Add one, then save.',
+      ],
+    };
+  }
 
   const file = formData.get('logo');
   if (file instanceof File && file.size > 0) {

@@ -18,7 +18,9 @@ export default async function EditClientPage({
         <TagLink url={tagUrl(client.code)} />
       </div>
       <ClientForm action={saveClient.bind(null, code)} initial={client} />
-      <ReviewsPanel code={code} reviews={client.reviews} />
+      {client.plan === 'reviews' && (
+        <ReviewsPanel code={code} reviews={client.reviews} />
+      )}
     </>
   );
 }
