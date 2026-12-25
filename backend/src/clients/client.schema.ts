@@ -60,6 +60,13 @@ export const THEMES = [
   'sage',
 ] as const;
 
+// What a tap opens. Same names as PLANS in frontend/src/lib/plans.ts.
+export const PLANS = ['google', 'page', 'reviews'] as const;
+export type Plan = (typeof PLANS)[number];
+
+// Clients saved before plans existed keep the page they had.
+export const DEFAULT_PLAN: Plan = 'reviews';
+
 export interface Review {
   _id: Types.ObjectId;
   text: string;
@@ -78,6 +85,7 @@ export interface Client {
   buttons: { label: string; url: string }[];
   logo?: { data: Buffer; contentType: string } | null;
   theme: (typeof THEMES)[number];
+  plan: Plan;
   active: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -167,6 +175,11 @@ export const ClientSchema = new Schema<Client>(
       type: String,
       enum: { values: [...THEMES], message: 'Pick a theme from the list' },
       default: 'mint',
+    },
+    plan: {
+      type: String,
+      enum: { values: [...PLANS], message: 'Pick a plan from the list' },
+      default: DEFAULT_PLAN,
     },
     active: { type: Boolean, default: true },
   },

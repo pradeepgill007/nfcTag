@@ -8,8 +8,10 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Error as MongooseError, type Model } from 'mongoose';
 import {
   CLIENT_MODEL,
+  DEFAULT_PLAN,
   newCode,
   type Client,
+  type Plan,
   type Review,
 } from './client.schema.js';
 import { writeReviews } from './review-writer.js';
@@ -30,6 +32,7 @@ export interface ClientBaseApi {
   name: string;
   buttons: { label: string; url: string }[];
   theme: string;
+  plan: Plan;
   active: boolean;
   logo?: Logo;
 }
@@ -52,6 +55,7 @@ export interface ClientSummaryApi {
   name: string;
   category: string;
   subCategory: string;
+  plan: Plan;
   active: boolean;
   updatedAt: Date;
   unusedCount: number;
@@ -65,6 +69,7 @@ export interface ClientInput {
   aiNotes: string;
   buttons: { label: string; url: string }[];
   theme?: string;
+  plan?: Plan;
   active?: boolean;
   logo?: Logo | null;
 }
@@ -78,6 +83,7 @@ const FIELDS = [
   'aiNotes',
   'buttons',
   'theme',
+  'plan',
   'active',
   'logo',
 ] as const;
@@ -107,6 +113,7 @@ function toBase(doc: Client): ClientBaseApi {
     name: doc.name,
     buttons: doc.buttons.map(({ label, url }) => ({ label, url })),
     theme: doc.theme,
+    plan: doc.plan,
     active: doc.active,
     ...(doc.logo && {
       logo: {
@@ -134,10 +141,12 @@ function shuffled<T>(items: T[]): T[] {
 // The public tap page gets only what it shows: no used flags, no details.
 // The reviews are picked here (up to 3 unused at random, used ones filling
 // empty slots) so the stored page has them in its HTML and nothing moves on
-// load. Each rebuild of the page, such as after a copy, picks again.
+// load. Each rebuild of the page, such as after a copy, picks again. Only the
+// reviews plan sends any; the other plans keep theirs in the database.
 function toPublic(doc: Client): PublicClientApi {
-  const unused = doc.reviews.filter((r) => !r.used);
-  const used = doc.reviews.filter((r) => r.used);
+  const all = doc.plan === 'reviews' ? doc.reviews : [];
+  const unused = all.filter((r) => !r.used);
+  const used = all.filter((r) => r.used);
   const reviews = shuffled(unused).slice(0, SHOWN);
   return {
     ...toBase(doc),
@@ -204,7 +213,10 @@ export class ClientsService implements OnModuleInit {
 
   async list(): Promise<ClientSummaryApi[]> {
     const docs = await this.clients
-      .find({}, 'code name category subCategory active updatedAt reviews.used')
+      .find(
+        {},
+        'code name category subCategory plan active updatedAt reviews.used',
+      )
       .sort({ name: 1 })
       .lean();
     return docs.map((d) => ({
@@ -212,6 +224,7 @@ export class ClientsService implements OnModuleInit {
       name: d.name,
       category: d.category ?? '',
       subCategory: d.subCategory ?? '',
+      plan: d.plan ?? DEFAULT_PLAN,
       active: d.active,
       updatedAt: d.updatedAt,
       unusedCount: (d.reviews ?? []).filter((r) => !r.used).length,
