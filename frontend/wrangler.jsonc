@@ -12,14 +12,14 @@
   ],
   // The stored tap pages
   "kv_namespaces": [
-    { "binding": "NEXT_INC_CACHE_KV", "id": "REPLACE_WITH_KV_ID" },
+    { "binding": "NEXT_INC_CACHE_KV", "id": "467d97f0a24d4cc4b147c6b78c47863f" },
   ],
   // Which stored pages are out of date
   "d1_databases": [
     {
       "binding": "NEXT_TAG_CACHE_D1",
       "database_name": "tapcheers-tags",
-      "database_id": "REPLACE_WITH_D1_ID",
+      "database_id": "4a1dde64-e957-488e-bec7-371879900a83",
     },
   ],
   // Rebuilds stored pages in the background
