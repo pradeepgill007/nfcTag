@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { requireAdmin } from '@/lib/admin-auth';
 import { CODE, getClientForAdmin, tagUrl } from '@/lib/clients';
 import { ClientForm } from '../client-form';
 import { ReviewsPanel } from '../reviews-panel';
@@ -8,6 +9,7 @@ import { saveClient } from '../actions';
 export default async function EditClientPage({
   params,
 }: PageProps<'/pradeepadmingill/[code]'>) {
+  await requireAdmin();
   const { code } = await params;
   if (!CODE.test(code)) notFound();
   const client = await getClientForAdmin(code);

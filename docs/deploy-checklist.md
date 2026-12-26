@@ -65,25 +65,23 @@ A web service from the repo root.
 
 - In the OpenAI dashboard, create it as **Restricted**, with only **Responses** (`/v1/responses`) set to **Write**. Everything else stays off.
 - The account needs paid credit, because `gpt-6-luna` isn't on the free tier. Set a monthly budget on the project.
-- It goes only on Render (and in `backend/.env` locally), never on Vercel.
+- It goes only on Render (and in `backend/.env` locally), never on Cloudflare.
 
-## 5. Set up Vercel
+## 5. Set up Cloudflare
 
-- Root Directory: `frontend`.
-- Environment:
-  - `BACKEND_URL`: the Render URL.
-  - `ADMIN_API_KEY`: the same value as on Render.
-  - `ADMIN_USER` and `ADMIN_PASSWORD`. Make the password long and random, for example from `openssl rand -base64 24`. The admin path appears in Next's public build files, so the password is the only lock.
-- Keep "Automatically expose System Environment Variables" on. The admin's tag links use `VERCEL_PROJECT_PRODUCTION_URL`.
+- Follow [Frontend on Cloudflare Workers](cloudflare.md).
+- `ADMIN_API_KEY` is the same value as on Render.
+- Make `ADMIN_PASSWORD` long and random, for example from `openssl rand -base64 24`. The admin path appears in Next's public build files, so the password is the only lock.
+- The admin's tag links use `SITE_URL`. Without it they show `http://localhost:3000`.
 
 ## 6. Before every frontend deploy, including each push to `main`
 
 - Open the Render URL and wait for any answer. The build reads the client list from the backend, and it fails if Render is still waking up.
 - A failed build leaves the last good deployment live, so just redeploy.
 - When a release changes what the backend sends, as the AI reviews release does, Render must go live first:
-  1. Vercel starts building the moment you push, against the old backend. Cancel that build in Vercel's Deployments tab.
+  1. Cloudflare starts building the moment you push, against the old backend. Cancel that build in the Worker's build list.
   2. Wait until Render shows the new deploy as live.
-  3. Redeploy on Vercel.
+  3. Start the build again on Cloudflare.
   4. Don't save any client until the redeploy is done. A save in between re-renders the page with the old frontend against the new backend, and breaks it.
 
 ## 7. Do the live check before writing any tag
@@ -94,8 +92,8 @@ A web service from the repo root.
   1. Pick **Straight to Google** and save. You land on Google, because that's where a tap goes now. Tap the tag: Google's review page opens.
   2. Pick **Page without reviews** and save. Tap again with the same phone: the page opens, with the buttons and no reviews.
   3. Pick the plan the shop pays for and save.
-- Use the admin only on the production domain (`https://<project>.vercel.app/pradeepadmingill`), not a preview or deployment URL, so saves refresh the live pages.
-- `curl -s -o /dev/null -w '%{http_code}\n' https://<project>.vercel.app/%70radeepadmingill` prints `401` or `404`, never `200`.
+- Use the admin only on the production domain (`<SITE_URL>/pradeepadmingill`), not a preview URL, so saves refresh the live pages.
+- `curl -s -o /dev/null -w '%{http_code}\n' <SITE_URL>/%70radeepadmingill` prints `401` or `404`, never `200`.
 - With Render asleep, open the admin too. It shows `Loading… the backend can take up to a minute to wake up.`, and then the list.
 
 ## 8. Write the tags

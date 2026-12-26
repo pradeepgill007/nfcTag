@@ -1,9 +1,11 @@
 import Link from 'next/link';
+import { requireAdmin } from '@/lib/admin-auth';
 import { listClients, tagUrl } from '@/lib/clients';
 import { PLANS } from '@/lib/plans';
 import { TagLink } from './tag-link';
 
 export default async function AdminPage() {
+  await requireAdmin();
   const clients = await listClients();
   return (
     <main className="mx-auto w-full max-w-3xl p-4">

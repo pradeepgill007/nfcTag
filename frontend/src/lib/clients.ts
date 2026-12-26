@@ -189,6 +189,8 @@ export async function markReviewUsed(
 }
 
 export function tagUrl(code: string): string {
-  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  return `${host ? `https://${host}` : 'http://localhost:3000'}/t/${code}`;
+  // SITE_URL is the address written on the tags, such as https://example.com.
+  const site =
+    process.env.SITE_URL?.replace(/\/+$/, '') || 'http://localhost:3000';
+  return `${site}/t/${code}`;
 }

@@ -1,27 +1,26 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
-import { cacheLife, cacheTag } from 'next/cache';
-import { Suspense } from 'react';
+import { unstable_cache } from 'next/cache';
 import { CODE, getPublicClient, listClients } from '@/lib/clients';
 import { DEFAULT_THEME } from '@/lib/themes';
 import { googleUrlOf, LinkButton } from './link-button';
 import { Reviews } from './reviews';
 
-// Build fails if this page reads per-request or uncached data; unbuilt codes
-// are rendered once on first request and stored.
-export const ensureStatic = 'navigation';
+// Build fails if this page reads per-request data; unbuilt codes are rendered
+// once on first request and stored until their tag is revalidated.
+// unstable_cache, not 'use cache': OpenNext on Cloudflare doesn't fully support
+// Cache Components, and new shops' pages failed there with a 500.
+export const dynamic = 'error';
+export const revalidate = false;
 
-async function getClient(code: string) {
-  'use cache';
-  cacheTag(`client-${code}`);
-  cacheLife('max');
-  return getPublicClient(code);
-}
+const getClient = (code: string) =>
+  unstable_cache(() => getPublicClient(code), ['client', code], {
+    tags: [`client-${code}`],
+    revalidate: false,
+  })();
 
 export async function generateStaticParams() {
   const active = (await listClients()).filter((c) => c.active);
-  // Cache Components rejects an empty list; the placeholder fails CODE.
-  if (active.length === 0) return [{ code: '__placeholder__' }];
   return active.map((c) => ({ code: c.code }));
 }
 
@@ -42,21 +41,8 @@ export default function TapPage({ params }: PageProps<'/t/[code]'>) {
       data-theme={DEFAULT_THEME}
       className="flex w-full flex-col items-center gap-6 px-4 py-8 text-center"
     >
-      <Suspense fallback={<TapSkeleton />}>
-        <TapContent params={params} />
-      </Suspense>
+      <TapContent params={params} />
     </main>
-  );
-}
-
-function TapSkeleton() {
-  return (
-    <div className="flex w-full animate-pulse flex-col items-center gap-6">
-      <div className="h-8 w-2/3 rounded bg-(--line)" />
-      <div className="h-4 w-full rounded bg-(--line)" />
-      <div className="h-24 w-full rounded-lg bg-(--line)" />
-      <div className="h-14 w-full rounded-xl bg-(--line)" />
-    </div>
   );
 }
 

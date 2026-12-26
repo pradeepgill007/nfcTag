@@ -40,4 +40,4 @@ Run these from the repo root:
 
 ## Deployment
 
-The frontend goes to Vercel, the API to Render and the database to MongoDB Atlas. Follow [the deploy checklist](docs/deploy-checklist.md).
+The frontend goes to [Cloudflare Workers](docs/cloudflare.md), the API to Render and the database to MongoDB Atlas. Follow [the deploy checklist](docs/deploy-checklist.md).

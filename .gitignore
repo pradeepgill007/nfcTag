@@ -8,15 +8,17 @@ node_modules/
 /*/build/
 *.tsbuildinfo
 next-env.d.ts
+.open-next/
+.wrangler/
 
 # env files: only the example is committed
 .env*
+.dev.vars*
 !.env.example
 
 # misc
 .DS_Store
 *.pem
-.vercel
 npm-debug.log*
 
 marketing
